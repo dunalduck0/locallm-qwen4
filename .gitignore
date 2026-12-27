@@ -1,0 +1,4 @@
+# Per-machine settings (subscription, vault and tunnel names); copy config.example.json instead.
+/config.json
+*.bak
+/dist/

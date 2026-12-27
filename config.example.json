@@ -1,0 +1,26 @@
+{
+  "image": "vllm/vllm-openai:qwen4",
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "served_model_name": "qwen4",
+  "container_name": "qwen4",
+  "port": 8000,
+  "max_model_len": 1048576,
+  "tunnel_id": "<tunnel-id>",
+  "key_vault": {
+    "subscription": "<subscription-id>",
+    "resource_group": "<resource-group>",
+    "location": "westus3",
+    "name": "<key-vault-name>",
+    "secret_name": "vllm-api-key"
+  },
+  "copilot": {
+    "provider_name": "vllm-qwen4",
+    "max_output_tokens": 32768,
+    "reasoning_efforts": [
+      "minimal",
+      "low",
+      "high",
+      "xhigh"
+    ]
+  }
+}
