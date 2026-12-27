@@ -114,7 +114,8 @@ if [[ -n "$PWSH" ]]; then
   WP="$WORK/win-providers.json"
   echo '{"providers":[{"name":"other","baseUrl":"http://x/v1"}],"models":[{"id":"m","provider":"other"}]}' > "$WP"
   rm -rf "$WORK/home/.local/share/locallm-qwen4"
-  COPILOT_PROVIDERS_CONFIG="$WP" "$PWSH" -NoProfile -File "$REPO/windows/Setup-Client.ps1" -SkipInstall >/dev/null
+  setup_out="$(COPILOT_PROVIDERS_CONFIG="$WP" "$PWSH" -NoProfile -File "$REPO/windows/Setup-Client.ps1" -SkipInstall 2>&1)"
+  check "windows: Setup-Client does not print the key" bash -c "! grep -q '$FAKE_KEY' <<<\"\$1\"" _ "$setup_out"
   check "windows: Setup-Client keeps other providers" jqt '[.providers[].name] == ["other","vllm-qwen4"]' "$WP"
   check "windows: localhost baseUrl" jqt '.providers[1].baseUrl == "http://localhost:8000/v1"' "$WP"
   check "windows: apiKeyCommand runs Get-ApiKey.ps1" jqt '.providers[1].apiKeyCommand | test("Get-ApiKey.ps1")' "$WP"

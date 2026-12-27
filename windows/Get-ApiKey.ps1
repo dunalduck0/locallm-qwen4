@@ -13,7 +13,7 @@ if (-not $Refresh -and (Test-Path $KeyCacheFile)) {
     $age = ((Get-Date) - (Get-Item $KeyCacheFile).LastWriteTime).TotalSeconds
     if ($age -lt $ttl) {
         $secure = Get-Content -Raw $KeyCacheFile | ConvertTo-SecureString
-        [Console]::Out.WriteLine([System.Net.NetworkCredential]::new('', $secure).Password)
+        Write-Output ([System.Net.NetworkCredential]::new('', $secure).Password)
         exit 0
     }
 }
@@ -26,4 +26,4 @@ if ($LASTEXITCODE -ne 0 -or -not $key) {
 $key = $key.Trim()
 New-Item -ItemType Directory -Force -Path $KeyCacheDir | Out-Null
 ConvertTo-SecureString $key -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -NoNewline $KeyCacheFile
-[Console]::Out.WriteLine($key)
+Write-Output $key

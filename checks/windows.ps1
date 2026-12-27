@@ -24,7 +24,8 @@ try {
     '{"providers":[{"name":"other","baseUrl":"http://x/v1"}],"models":[{"id":"m","provider":"other"}]}' | Set-Content $providers
     $env:COPILOT_PROVIDERS_CONFIG = $providers
 
-    & "$work\repo\windows\Setup-Client.ps1" -SkipInstall | Out-Null
+    $setupOutput = & "$work\repo\windows\Setup-Client.ps1" -SkipInstall *>&1 | Out-String
+    Check 'setup does not print the key' (-not ($setupOutput -match $fakeKey))
     $bytes = [IO.File]::ReadAllBytes($providers)
     Check 'providers.json has no BOM' (-not ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB))
     $p = Get-Content -Raw $providers | ConvertFrom-Json
@@ -38,6 +39,8 @@ try {
     Check 'cache is encrypted (DPAPI)' (-not ((Get-Content -Raw $cache) -match $fakeKey))
 
     Remove-Item "$work\az.log" -ErrorAction SilentlyContinue
+    $captured = & "$work\repo\windows\Get-ApiKey.ps1"
+    Check 'Get-ApiKey output can be captured' ($captured -eq $fakeKey)
     # Run apiKeyCommand the way a shell would, from a .cmd file, to avoid PowerShell argument quoting.
     Set-Content "$work\run-key.cmd" "@echo off`r`n$($p.providers[1].apiKeyCommand)"
     $key = (& "$work\run-key.cmd" | Out-String).Trim()

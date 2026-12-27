@@ -15,7 +15,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together.
 |---|---|
 | Server | Linux x86-64, NVIDIA GPU with 80 GB (tested: A100 80GB, SM80), about 64 GB free RAM, 100 GB disk, Docker with the NVIDIA Container Toolkit, `jq`, `curl`, `openssl`, Azure CLI, `hf` (`uv tool install "huggingface_hub[cli]"`) |
 | Linux client | `jq`, `curl`, Azure CLI |
-| Windows client | Windows 10/11 with `winget`; `Setup-Client.ps1` installs Dev Tunnels and Azure CLI |
+| Windows client | Windows 10/11 with `winget` and PowerShell 7 (or Windows PowerShell 5.1); `Setup-Client.ps1` installs Dev Tunnels and Azure CLI |
 | Accounts | An Azure subscription where you can create a Key Vault and role assignments; a GitHub account for Dev Tunnels |
 
 ## Install on the server
@@ -52,22 +52,22 @@ scp <server>:locallm-qwen4/config.json .   # same settings as the server
 
 1. Download [locallm-qwen4.zip](https://github.com/dunalduck0/locallm-qwen4/releases/latest/download/locallm-qwen4.zip) and extract it.
 2. Copy `config.json` from the server into the extracted `locallm-qwen4` folder.
-3. In PowerShell, in that folder:
+3. In PowerShell 7 (`pwsh`; Windows PowerShell 5.1 also works), in that folder:
 
    ```powershell
-   Get-ChildItem -Recurse | Unblock-File            # downloaded scripts are blocked by default
-   powershell -ExecutionPolicy Bypass -File .\windows\Setup-Client.ps1
-   powershell -ExecutionPolicy Bypass -File .\windows\Connect-Tunnel.ps1   # keep this window open
+   Get-ChildItem -Recurse | Unblock-File   # downloaded scripts are blocked by default
+   .\windows\Setup-Client.ps1
+   .\windows\Connect-Tunnel.ps1            # keep this window open
    ```
 
 4. In another window, test and use it:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\windows\Test-Query.ps1
+   .\windows\Test-Query.ps1
    copilot --model vllm-qwen4/qwen4
    ```
 
-`Setup-Client.ps1` installs Dev Tunnels and Azure CLI with `winget`, signs you in to both (use the same Azure and GitHub accounts as the server), checks Key Vault access, and adds the model to `%USERPROFILE%\.copilot\providers.json`.
+`Setup-Client.ps1` installs Dev Tunnels and Azure CLI with `winget`, signs you in to both (use the same Azure and GitHub accounts as the server), checks Key Vault access, and adds the model to `%USERPROFILE%\.copilot\providers.json`. Copilot runs `Get-ApiKey.ps1` with the same PowerShell you ran the setup with. If script execution is disabled entirely, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
 ## Use it in Copilot CLI
 

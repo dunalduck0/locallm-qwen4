@@ -31,11 +31,13 @@ Write-Host "Key Vault access OK ($($Config.key_vault.name))."
 $providerName = $Config.copilot.provider_name
 $efforts = if ($Config.copilot.reasoning_efforts) { @($Config.copilot.reasoning_efforts) } else { @('minimal', 'low', 'high', 'xhigh') }
 $keyScript = Join-Path $PSScriptRoot 'Get-ApiKey.ps1'
+# Copilot runs the key helper with the same PowerShell that ran this setup (pwsh 7+ or Windows PowerShell 5.1).
+$psExe = (Get-Process -Id $PID).Path
 $provider = [ordered]@{
     name          = $providerName
     type          = 'openai'
     baseUrl       = "http://localhost:$Port/v1"
-    apiKeyCommand = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$keyScript`""
+    apiKeyCommand = "`"$psExe`" -NoProfile -ExecutionPolicy Bypass -File `"$keyScript`""
 }
 $model = [ordered]@{
     id              = $Config.served_model_name

@@ -12,7 +12,8 @@ foreach ($v in @($Config.tunnel_id, $Config.key_vault.name, $Config.key_vault.se
 $Port = [int]$Config.port
 $CopilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { Join-Path $HOME '.copilot' }
 $ProvidersFile = if ($env:COPILOT_PROVIDERS_CONFIG) { $env:COPILOT_PROVIDERS_CONFIG } else { Join-Path $CopilotHome 'providers.json' }
-$KeyCacheDir = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'locallm-qwen4'
+$LocalAppData = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath('LocalApplicationData') }
+$KeyCacheDir = Join-Path $LocalAppData 'locallm-qwen4'
 $KeyCacheFile = Join-Path $KeyCacheDir 'api_key.dpapi'
 
 # Run a native command without Windows PowerShell 5.1 turning its stderr output into a terminating error.
