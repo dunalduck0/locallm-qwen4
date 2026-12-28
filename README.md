@@ -31,7 +31,6 @@ cd locallm-qwen4
 ./step4_tunnel.sh setup        # once: installs devtunnel, signs in with GitHub, creates the tunnel
 ./step4_tunnel.sh host         # shares the server; keep it running
 ./step5_copilot_provider.sh    # adds the model to Copilot CLI on this machine
-./share_config.sh              # prints commands that recreate config.json on a client
 ```
 
 First start takes about 4 minutes. `step3_query.sh "your prompt" high` sends your own prompt at a chosen reasoning effort (`xhigh`, `high`, `low`, `off`).
@@ -54,7 +53,13 @@ A client doesn't run vLLM or download the model. It needs the scripts, the serve
    cd locallm-qwen4
    ```
 
-3. Create `config.json` with the server's settings. On the **server**, run `./share_config.sh linux` and paste its output into the client's terminal (in the `locallm-qwen4` folder). This avoids copying files, which is awkward through Azure Bastion. `config.json` holds names and your subscription ID, no secrets.
+3. Copy the server's `config.json` into the client's `locallm-qwen4` folder, so both use the same tunnel, Key Vault and model settings. It holds names and your subscription ID, no secrets. For example:
+
+   ```bash
+   scp <server>:locallm-qwen4/config.json .     # if the client can reach the server
+   ```
+
+   Or run `cat config.json` on the server and paste the text into a new `config.json` on the client.
 
 4. Set up the client. When asked to sign in, use the same accounts as the server: the Azure account that can read the Key Vault, and the GitHub account that owns the tunnel.
 
@@ -86,12 +91,12 @@ The server must keep running both `step2_server.sh` and `step4_tunnel.sh host`.
 | `Server not reachable at http://127.0.0.1:8000` | `step4_tunnel.sh connect` isn't running, or the port is already used on the client. |
 | `cannot read secret ... from Key Vault` | Azure CLI is signed in with another account. Run `az login --use-device-code` with the account that has *Key Vault Secrets Officer* on the vault. |
 | `devtunnel connect` reports the tunnel isn't found or access is denied | Sign in to Dev Tunnels with the GitHub account that created the tunnel: `~/bin/devtunnel user login -g -d`. |
-| `config: ... still the placeholder` | `config.json` wasn't replaced with the server's; repeat step 3. |
+| `config: ... still the placeholder` or `not found` | The server's `config.json` isn't in the client's folder; repeat step 3. |
 
 ## Install on a Windows client
 
 1. Download [locallm-qwen4.zip](https://github.com/dunalduck0/locallm-qwen4/releases/latest/download/locallm-qwen4.zip) and extract it.
-2. Create `config.json` in the extracted `locallm-qwen4` folder: on the server, run `./share_config.sh windows` and paste its output into PowerShell in that folder (or copy the server's `config.json` there).
+2. Copy the server's `config.json` into the extracted `locallm-qwen4` folder (or run `cat config.json` on the server and paste the text into a new `config.json` there).
 3. In PowerShell 7 (`pwsh`; Windows PowerShell 5.1 also works), in that folder:
 
    ```powershell

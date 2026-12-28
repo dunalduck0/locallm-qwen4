@@ -24,7 +24,7 @@
 | Server | `step1_download.sh`, `step2_server.sh` | Download weights and image; run vLLM with the key in its environment |
 | Tunnel | `step4_tunnel.sh`, `windows/Connect-Tunnel.ps1` | Create, host and connect to the private tunnel |
 | Clients | `step3_query.sh`, `step5_copilot_provider.sh`, `windows/Test-Query.ps1`, `windows/Setup-Client.ps1` | Test queries; register the model in Copilot CLI's `providers.json` |
-| Install | `install.sh`, `share_config.sh` | Check prerequisites and write `config.json`; print paste-ready commands that recreate it on a client |
+| Install | `install.sh` | Check prerequisites and write `config.json` |
 | Checks | `checks/run.sh` | Offline tests with fake `az`, `docker` and `devtunnel` |
 
 ## Boundaries

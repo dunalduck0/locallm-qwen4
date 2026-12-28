@@ -16,7 +16,6 @@ Runs from any directory, needs `bash`, `jq` and `curl`, and uses fake `az`, `doc
 | Config | Placeholder values and a missing `config.json` are rejected | 3 |
 | Key helper | Returns the vault secret; second call uses the cache; cache is mode 600; `--refresh` re-reads the vault | 1 |
 | Server | `-e VLLM_API_KEY` passed and set; key absent from `docker` arguments and from a `bash -x` trace; `127.0.0.1` binding; effort map; tool-call parser | 1, 2, 5 |
-| Config sharing | `share_config.sh` output recreates an identical `config.json` in Bash and PowerShell; unknown target rejected | 3 |
 | Tunnel | Other ports deleted, configured port created, tunnel hosted, unknown action rejected | — |
 | Copilot (Linux) | Other providers kept; `apiKeyCommand` and no `apiKey`; key absent; effort levels; token limits sum to the context; mode 600; `.bak` written | 1, 4, 5 |
 | Copilot (Windows) | Other providers kept; `localhost` URL; `Get-ApiKey.ps1` command; effort levels; no BOM; key absent; cached key is not stored in plain text | 1, 4, 5 |
