@@ -31,27 +31,67 @@ cd locallm-qwen4
 ./step4_tunnel.sh setup        # once: installs devtunnel, signs in with GitHub, creates the tunnel
 ./step4_tunnel.sh host         # shares the server; keep it running
 ./step5_copilot_provider.sh    # adds the model to Copilot CLI on this machine
+./share_config.sh              # prints commands that recreate config.json on a client
 ```
 
 First start takes about 4 minutes. `step3_query.sh "your prompt" high` sends your own prompt at a chosen reasoning effort (`xhigh`, `high`, `low`, `off`).
 
 ## Install on a Linux client
 
-```bash
-curl -fsSL https://github.com/dunalduck0/locallm-qwen4/releases/latest/download/locallm-qwen4.tar.gz | tar xz
-cd locallm-qwen4
-scp <server>:locallm-qwen4/config.json .   # same settings as the server
-./install.sh client
-./step4_tunnel.sh setup        # sign in with the same GitHub account as the server
-./step4_tunnel.sh connect      # keep running: the server is at http://localhost:8000
-./step3_query.sh
-./step5_copilot_provider.sh
-```
+A client doesn't run vLLM or download the model. It needs the scripts, the server's `config.json`, a tunnel connection, and Azure access to the API key. Run these on the client.
+
+1. Install the prerequisites (Ubuntu/Debian):
+
+   ```bash
+   sudo apt-get update && sudo apt-get install -y jq curl
+   curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+   ```
+
+2. Download the release:
+
+   ```bash
+   curl -fsSL https://github.com/dunalduck0/locallm-qwen4/releases/latest/download/locallm-qwen4.tar.gz | tar xz
+   cd locallm-qwen4
+   ```
+
+3. Create `config.json` with the server's settings. On the **server**, run `./share_config.sh linux` and paste its output into the client's terminal (in the `locallm-qwen4` folder). This avoids copying files, which is awkward through Azure Bastion. `config.json` holds names and your subscription ID, no secrets.
+
+4. Set up the client. When asked to sign in, use the same accounts as the server: the Azure account that can read the Key Vault, and the GitHub account that owns the tunnel.
+
+   ```bash
+   ./install.sh client          # checks jq/curl/az, signs you in to Azure
+   ./step4_tunnel.sh setup      # installs devtunnel to ~/bin, signs in with GitHub; reports the tunnel already exists
+   ```
+
+5. Connect, and keep this running (for example in its own tmux window):
+
+   ```bash
+   ./step4_tunnel.sh connect    # the server is now at http://localhost:<port> on this client
+   ```
+
+6. In another window, test it and add it to Copilot CLI:
+
+   ```bash
+   ./step3_query.sh                  # answers 391
+   ./step5_copilot_provider.sh       # adds the model to ~/.copilot/providers.json
+   copilot --model <provider_name>/qwen4
+   ```
+
+The server must keep running both `step2_server.sh` and `step4_tunnel.sh host`.
+
+**Troubleshooting**
+
+| Symptom | Fix |
+|---|---|
+| `Server not reachable at http://127.0.0.1:8000` | `step4_tunnel.sh connect` isn't running, or the port is already used on the client. |
+| `cannot read secret ... from Key Vault` | Azure CLI is signed in with another account. Run `az login --use-device-code` with the account that has *Key Vault Secrets Officer* on the vault. |
+| `devtunnel connect` reports the tunnel isn't found or access is denied | Sign in to Dev Tunnels with the GitHub account that created the tunnel: `~/bin/devtunnel user login -g -d`. |
+| `config: ... still the placeholder` | `config.json` wasn't replaced with the server's; repeat step 3. |
 
 ## Install on a Windows client
 
 1. Download [locallm-qwen4.zip](https://github.com/dunalduck0/locallm-qwen4/releases/latest/download/locallm-qwen4.zip) and extract it.
-2. Copy `config.json` from the server into the extracted `locallm-qwen4` folder.
+2. Create `config.json` in the extracted `locallm-qwen4` folder: on the server, run `./share_config.sh windows` and paste its output into PowerShell in that folder (or copy the server's `config.json` there).
 3. In PowerShell 7 (`pwsh`; Windows PowerShell 5.1 also works), in that folder:
 
    ```powershell

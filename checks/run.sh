@@ -104,6 +104,14 @@ check "token limits fit the context" jqt '.models[1] | .maxPromptTokens + .maxOu
 check "providers.json is private" test "$(stat -c %a "$P")" = 600
 check "previous providers.json backed up" test -s "$P.bak"
 
+# --- share_config.sh: pasted commands recreate the same config.json on a client
+mkdir -p "$WORK/client-linux" "$WORK/client-win"
+(cd "$WORK/client-linux" && bash -c "$("$REPO/share_config.sh" linux)")
+check "share_config: Linux paste recreates config.json" \
+  test "$(jq -cS . "$WORK/client-linux/config.json")" = "$(jq -cS . "$REPO/config.json")"
+out="$("$REPO/share_config.sh" bogus 2>&1 || true)"
+check "share_config rejects unknown target" grep -q 'Usage' <<<"$out"
+
 # --- Windows client scripts (run with PowerShell 7 on Linux when available)
 PWSH="$(command -v pwsh || true)"
 if [[ -n "$PWSH" ]]; then
@@ -114,6 +122,9 @@ if [[ -n "$PWSH" ]]; then
   WP="$WORK/win-providers.json"
   echo '{"providers":[{"name":"other","baseUrl":"http://x/v1"}],"models":[{"id":"m","provider":"other"}]}' > "$WP"
   rm -rf "$WORK/home/.local/share/locallm-qwen4"
+  (cd "$WORK/client-win" && "$PWSH" -NoProfile -Command "$("$REPO/share_config.sh" windows)")
+  check "share_config: Windows paste recreates config.json" \
+    test "$(jq -cS . "$WORK/client-win/config.json")" = "$(jq -cS . "$REPO/config.json")"
   setup_out="$(COPILOT_PROVIDERS_CONFIG="$WP" "$PWSH" -NoProfile -File "$REPO/windows/Setup-Client.ps1" -SkipInstall 2>&1)"
   check "windows: Setup-Client does not print the key" bash -c "! grep -q '$FAKE_KEY' <<<\"\$1\"" _ "$setup_out"
   check "windows: Setup-Client keeps other providers" jqt '[.providers[].name] == ["other","vllm-qwen4"]' "$WP"

@@ -14,9 +14,13 @@ Private Dev Tunnel; API key in Azure Key Vault with a memory-only cache; key pas
 
 Advertise `minimal`, `low`, `high`, `xhigh`; map `minimal` to thinking off on the server.
 
-### M-04 — Repository, Windows client, release v0.1.0 (in progress)
+### M-04 — Repository, Windows client, release v0.1.0 (done)
 
 `config.json` with placeholders and `install.sh`; `step4_tunnel.sh setup|host|connect`; Windows scripts; offline checks with CI; release archives (`.tar.gz`, `.zip`) built by a tag workflow.
+
+### M-05 — Linux client guide, release v0.2.0 (done)
+
+Step-by-step Linux client setup with troubleshooting; `share_config.sh` prints paste-ready commands that recreate the server's `config.json` on Linux and Windows clients.
 
 ## Progress log
 
@@ -25,3 +29,4 @@ Advertise `minimal`, `low`, `high`, `xhigh`; map `minimal` to thinking off on th
 - 2026-12-27 — M-03: mapping `minimal` to `off` failed with "conflict thinking settings" (400); mapping to `none` works. Copilot CLI: `minimal` 3 output tokens, no reasoning; `low` 75 and `high` 177 reasoning tokens on the same prompt; `medium` returns 400.
 - 2026-12-27 — M-04: `./checks/run.sh` 50 passed with `shellcheck` 0.12.0 and PowerShell 7.7.1; deliberately putting the key on the `docker` command line and removing the effort list each made the run fail.
 - 2026-12-27 — M-04: first Windows CI run found that `Get-ApiKey.ps1` wrote the key with `[Console]::Out`, so `Setup-Client.ps1` printed it and `Test-Query.ps1` could not capture it, and that the cache ignored `LOCALAPPDATA`. Fixed (`Write-Output`, `$env:LOCALAPPDATA`) with checks for both; restoring `[Console]::Out` makes the Linux run fail. `apiKeyCommand` now uses the PowerShell that ran the setup (`pwsh` 7+ or 5.1).
+- 2026-12-28 — M-05: `./checks/run.sh` 54 passed locally with PowerShell 7.7.1 (adds `share_config.sh` round-trip checks for Bash and PowerShell).
